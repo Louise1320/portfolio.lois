@@ -550,7 +550,7 @@
                     <p>Message me on Facebook to know more about myself, my projects, and my hobbies.</p>
                     <div class="social-meta">
                         <strong>FACEBOOK</strong>
-                        <a href="https://web.facebook.com/jilianlouise.pace.9" target="_blank" rel="noopener">Click to View &rarr;</a>
+                        <a href="https://www.facebook.com/i.loiss/" target="_blank" rel="noopener">Click to View &rarr;</a>
                     </div>
                 </article>
 
@@ -695,7 +695,9 @@
                 </div>
             </div>
 
-            <form id="contact-form" class="editorial-form">
+            <form id="contact-form" class="editorial-form" action="https://formsubmit.co/YOUR_EMAIL_HERE" method="POST" data-recipient="YOUR_EMAIL_HERE">
+                <input type="hidden" name="_subject" value="New Portfolio Message for Jilian Louise!">
+                <input type="hidden" name="_captcha" value="false">
 
                 <div class="form-row-2">
                     <div>
@@ -723,14 +725,12 @@
 
                 <div class="form-row-3">
                     <div>
-                        <label for="age">Contact Number:</label>
+                        <label for="contactNumber">Contact Number:</label>
                         <input
-                            type="number"
-                            id="age"
-                            name="age"
-                            min="13"
-                            max="100"
-                            placeholder="Your contact number"
+                            type="tel"
+                            id="contactNumber"
+                            name="contact_number"
+                            placeholder="09XX XXX XXXX"
                         >
                     </div>
 
@@ -761,19 +761,19 @@
                 <div class="form-row-2">
                     <fieldset>
                         <legend>Preferred Contact Method</legend>
-                        <label><input type="radio" name="year" value="1"> Email</label><br>
-                        <label><input type="radio" name="year" value="2"> Phone Call</label><br>
-                        <label><input type="radio" name="year" value="3"> Text Message</label><br>
-                        <label><input type="radio" name="year" value="4"> Social Media</label>
+                        <label><input type="radio" name="preferred_contact" value="Email"> Email</label><br>
+                        <label><input type="radio" name="preferred_contact" value="Phone Call"> Phone Call</label><br>
+                        <label><input type="radio" name="preferred_contact" value="Text Message"> Text Message</label><br>
+                        <label><input type="radio" name="preferred_contact" value="Social Media"> Social Media</label>
                     </fieldset>
 
                     <fieldset>
                         <legend>Services You're Interested In</legend>
-                        <label><input type="checkbox" name="resources" value="books"> Web Design</label><br>
-                        <label><input type="checkbox" name="resources" value="videos"> Web Development</label><br>
-                        <label><input type="checkbox" name="resources" value="audio"> UI/UX Design</label><br>
-                        <label><input type="checkbox" name="resources" value="online"> Consultation</label><br>
-                        <label><input type="checkbox" name="resources" value="ai"> Artificial Intelligence Integration</label>
+                        <label><input type="checkbox" name="services" value="Web Design"> Web Design</label><br>
+                        <label><input type="checkbox" name="services" value="Web Development"> Web Development</label><br>
+                        <label><input type="checkbox" name="services" value="UI/UX Design"> UI/UX Design</label><br>
+                        <label><input type="checkbox" name="services" value="Consultation"> Consultation</label><br>
+                        <label><input type="checkbox" name="services" value="AI Integration"> Artificial Intelligence Integration</label>
                     </fieldset>
                 </div>
 
@@ -789,9 +789,11 @@
                 </div>
 
                 <div class="form-actions">
-                    <button type="submit">Send Message 😊</button>
+                    <button type="submit" id="submitBtn">Send Message 😊</button>
                     <button type="reset">Clear</button>
                 </div>
+
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
 
             </form>
 
@@ -944,6 +946,48 @@
             likeBtn.addEventListener('click', () => {
                 const active = likeBtn.classList.toggle('unliked');
                 likeBtn.setAttribute('aria-pressed', String(!active));
+            });
+        })();
+
+        (function () {
+            const form = document.getElementById('contact-form');
+            const statusEl = document.getElementById('formStatus');
+            const submitBtn = document.getElementById('submitBtn');
+            if (!form || !statusEl || !submitBtn) return;
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const recipient = (form.dataset.recipient || '').trim();
+                if (!recipient || recipient === 'YOUR_EMAIL_HERE') {
+                    statusEl.textContent = 'Form is almost ready! Add your email address in index.html (data-recipient) so messages go straight to your inbox.';
+                    statusEl.className = 'form-status error';
+                    return;
+                }
+
+                const originalText = submitBtn.textContent;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+                statusEl.textContent = '';
+                statusEl.className = 'form-status';
+
+                try {
+                    const formData = new FormData(form);
+                    const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(recipient), {
+                        method: 'POST',
+                        headers: { 'Accept': 'application/json' },
+                        body: formData
+                    });
+                    if (!res.ok) throw new Error('Request failed');
+                    statusEl.textContent = 'Message sent! Thank you for reaching out ♥';
+                    statusEl.className = 'form-status success';
+                    form.reset();
+                } catch (err) {
+                    statusEl.textContent = 'Could not send right now. Please make sure you are online or message me on Facebook/Instagram!';
+                    statusEl.className = 'form-status error';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
             });
         })();
     </script>
