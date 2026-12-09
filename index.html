@@ -1010,12 +1010,41 @@
             const submitBtn = document.getElementById('submitBtn');
             if (!form || !statusEl || !submitBtn) return;
 
+            function buildMailto(recipient) {
+                const fd = new FormData(form);
+                const name = fd.get('fullname') || '';
+                const email = fd.get('email') || '';
+                const phone = fd.get('contact_number') || '';
+                const date = fd.get('birthday') || '';
+                const type = fd.get('course') || '';
+                const method = fd.get('preferred_contact') || '';
+                const services = fd.getAll('services').join(', ');
+                const msg = fd.get('message') || '';
+
+                const subject = encodeURIComponent('Portfolio Inquiry from ' + (name || 'Visitor'));
+                const body = encodeURIComponent(
+                    'Name: ' + name + '\n' +
+                    'Email: ' + email + '\n' +
+                    'Contact Number: ' + phone + '\n' +
+                    'Preferred Date: ' + date + '\n' +
+                    'Project Type: ' + type + '\n' +
+                    'Preferred Contact: ' + method + '\n' +
+                    'Services: ' + services + '\n\n' +
+                    'Message:\n' + msg
+                );
+                return 'mailto:' + recipient + '?subject=' + subject + '&body=' + body;
+            }
+
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const recipient = (form.dataset.recipient || '').trim();
-                if (!recipient || recipient === 'YOUR_EMAIL_HERE') {
-                    statusEl.textContent = 'Form is almost ready! Add your email address in index.html (data-recipient) so messages go straight to your inbox.';
-                    statusEl.className = 'form-status error';
+                const mailtoHref = buildMailto(recipient);
+
+                // FormSubmit AJAX cannot run from file:// or content:// on mobile
+                if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+                    window.location.href = mailtoHref;
+                    statusEl.textContent = 'Opening your email app to send to ' + recipient + ' ♥';
+                    statusEl.className = 'form-status success';
                     return;
                 }
 
@@ -1025,19 +1054,46 @@
                 statusEl.textContent = '';
                 statusEl.className = 'form-status';
 
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6500);
+
                 try {
-                    const formData = new FormData(form);
+                    const fd = new FormData(form);
+                    const payload = {
+                        _subject: 'New Portfolio Message for Jilian Louise!',
+                        _captcha: 'false',
+                        fullname: fd.get('fullname') || '',
+                        email: fd.get('email') || '',
+                        contact_number: fd.get('contact_number') || '',
+                        preferred_date: fd.get('birthday') || '',
+                        project_type: fd.get('course') || '',
+                        preferred_contact: fd.get('preferred_contact') || '',
+                        services: fd.getAll('services').join(', '),
+                        message: fd.get('message') || ''
+                    };
+
                     const res = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(recipient), {
                         method: 'POST',
-                        headers: { 'Accept': 'application/json' },
-                        body: formData
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
                     });
-                    if (!res.ok) throw new Error('Request failed');
+                    clearTimeout(timer);
+
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok || data.success === 'false') {
+                        throw new Error(data.message || 'Request failed');
+                    }
+
                     statusEl.textContent = 'Message sent! Thank you for reaching out ♥';
                     statusEl.className = 'form-status success';
                     form.reset();
                 } catch (err) {
-                    statusEl.textContent = 'Could not send right now. Please make sure you are online or message me on Facebook/Instagram!';
+                    clearTimeout(timer);
+                    statusEl.innerHTML = 'Could not send directly right now. <a href="' + mailtoHref + '" style="color:#ffffff;text-decoration:underline;">Tap here to send via your Email App &rarr;</a>';
                     statusEl.className = 'form-status error';
                 } finally {
                     submitBtn.disabled = false;
