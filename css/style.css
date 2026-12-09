@@ -1683,6 +1683,7 @@ label {
 
 input[type="text"],
 input[type="email"],
+input[type="tel"],
 input[type="number"],
 input[type="date"],
 select,
@@ -1695,12 +1696,263 @@ textarea {
     font-family: "Montserrat", sans-serif;
     font-size: 0.9rem;
     color: #ffffff;
+    color-scheme: dark;
+    accent-color: var(--magenta);
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+input[type="date"]::-webkit-datetime-edit-text,
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-year-field {
+    color: var(--lilac);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.9;
+    filter: invert(84%) sepia(24%) saturate(900%) hue-rotate(225deg) brightness(102%);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+    transform: scale(1.12);
 }
 
 input::placeholder,
 textarea::placeholder {
     color: rgba(231, 217, 251, 0.45);
+}
+
+/* Custom Aesthetic Lavender Gingham Calendar */
+.contact-section {
+    overflow: visible !important;
+}
+
+.date-picker-wrap {
+    position: relative;
+}
+
+.date-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.date-input-box input {
+    padding-right: 42px;
+    cursor: pointer;
+}
+
+.date-toggle-btn {
+    position: absolute;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--pal-lavender);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.date-toggle-btn:hover {
+    color: #ffffff;
+    background: rgba(155, 93, 229, 0.22);
+}
+
+.date-toggle-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.aesthetic-cal {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    width: min(410px, 92vw);
+    padding: 18px 18px 16px 76px;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 24px 56px rgba(10, 4, 20, 0.65);
+    color: #240c34;
+    background-color: #fbf7fd;
+    background-image:
+        linear-gradient(90deg, rgba(210, 174, 242, 0.28) 50%, transparent 50%),
+        linear-gradient(rgba(210, 174, 242, 0.28) 50%, transparent 50%);
+    background-size: 36px 36px;
+    overflow: hidden;
+}
+
+.aesthetic-cal[hidden] {
+    display: none;
+}
+
+.cal-daisy {
+    position: absolute;
+    left: -6px;
+    bottom: -6px;
+    width: 96px;
+    height: auto;
+    pointer-events: none;
+}
+
+.cal-main {
+    position: relative;
+    z-index: 1;
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.cal-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.cal-month {
+    font-family: "Caveat", "Sacramento", cursive;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a0827;
+    background: #d8bcf3;
+    padding: 2px 18px;
+    border-radius: 999px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(69, 30, 94, 0.14);
+}
+
+.cal-year {
+    font-family: "Anton", "Bebas Neue", sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    -webkit-text-stroke: 1.4px #240c34;
+    margin-top: 2px;
+}
+
+.cal-nav {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(69, 30, 94, 0.25);
+    background: rgba(255, 255, 255, 0.85);
+    color: #240c34;
+    font-size: 1.2rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.cal-nav:hover {
+    background: var(--orchid);
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #d8bcf3;
+    border-radius: 6px 6px 0 0;
+    padding: 6px 4px;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #240c34;
+}
+
+.cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.92);
+    padding: 6px 4px;
+    border-radius: 0 0 8px 8px;
+}
+
+.cal-day,
+.cal-empty {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cal-day {
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #240c34;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.cal-day:hover {
+    background: #ebd7f7;
+}
+
+.cal-day.today {
+    border: 1.5px solid var(--orchid);
+    color: var(--pal-dark);
+}
+
+.cal-day.selected {
+    background: linear-gradient(135deg, var(--orchid), var(--magenta));
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.cal-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.cal-foot-btn {
+    padding: 5px 14px;
+    margin: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(69, 30, 94, 0.25);
+    background: rgba(255, 255, 255, 0.88);
+    color: #451e5e;
+    font-family: "Montserrat", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.cal-today-btn {
+    background: linear-gradient(120deg, var(--orchid), var(--magenta));
+    color: #ffffff;
+    border-color: transparent;
 }
 
 input:focus,
@@ -2108,6 +2360,31 @@ footer {
 
     button.music-play-btn {
         width: 52px;
+    }
+
+    .aesthetic-cal {
+        padding: 16px 14px 14px 14px;
+    }
+
+    .cal-daisy {
+        width: 58px;
+        opacity: 0.55;
+    }
+
+    button.date-toggle-btn {
+        width: 32px;
+    }
+
+    button.cal-nav {
+        width: 30px;
+    }
+
+    button.cal-day {
+        width: 100%;
+    }
+
+    button.cal-foot-btn {
+        width: auto;
     }
 
     .footer-ribbon {

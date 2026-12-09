@@ -695,7 +695,7 @@
                 </div>
             </div>
 
-            <form id="contact-form" class="editorial-form" action="https://formsubmit.co/YOUR_EMAIL_HERE" method="POST" data-recipient="YOUR_EMAIL_HERE">
+            <form id="contact-form" class="editorial-form" action="https://formsubmit.co/jilianpace@gmail.com" method="POST" data-recipient="jilianpace@gmail.com">
                 <input type="hidden" name="_subject" value="New Portfolio Message for Jilian Louise!">
                 <input type="hidden" name="_captcha" value="false">
 
@@ -734,13 +734,68 @@
                         >
                     </div>
 
-                    <div>
+                    <div class="date-picker-wrap" id="datePickerWrap">
                         <label for="birthday">Preferred Meeting Date:</label>
-                        <input
-                            type="date"
-                            id="birthday"
-                            name="birthday"
-                        >
+                        <div class="date-input-box">
+                            <input
+                                type="text"
+                                id="birthday"
+                                name="birthday"
+                                readonly
+                                placeholder="Select meeting date"
+                                autocomplete="off"
+                            >
+                            <button type="button" class="date-toggle-btn" id="dateToggleBtn" aria-label="Open calendar" aria-expanded="false">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="aesthetic-cal" id="aestheticCal" role="dialog" aria-label="Choose a meeting date" hidden>
+                            <svg class="cal-daisy" viewBox="0 0 120 180" aria-hidden="true">
+                                <path d="M24 176 Q30 126 52 80" fill="none" stroke="#240c34" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M32 135 Q12 118 14 98 Q32 108 32 135 Z" fill="#d9b8f3" stroke="#240c34" stroke-width="2.5" stroke-linejoin="round"/>
+                                <path d="M36 148 Q56 136 62 118 Q42 124 36 148 Z" fill="#d9b8f3" stroke="#240c34" stroke-width="2.5" stroke-linejoin="round"/>
+                                <g transform="translate(56,64)">
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(30)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(60)" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(90)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(120)" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(150)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(180)" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(210)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(240)" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(270)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(300)" fill="#d2aef2" stroke="#240c34" stroke-width="2"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="18" transform="rotate(330)" fill="#dfc3f6" stroke="#240c34" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="13" fill="#f9d866" stroke="#240c34" stroke-width="2.2"/>
+                                    <circle cx="-4" cy="-3" r="1.4" fill="#240c34"/>
+                                    <circle cx="4" cy="-4" r="1.4" fill="#240c34"/>
+                                    <circle cx="0" cy="4" r="1.4" fill="#240c34"/>
+                                </g>
+                            </svg>
+
+                            <div class="cal-main">
+                                <div class="cal-head">
+                                    <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month">&lsaquo;</button>
+                                    <div class="cal-title">
+                                        <span class="cal-month" id="calMonth">December</span>
+                                        <span class="cal-year" id="calYear">2026</span>
+                                    </div>
+                                    <button type="button" class="cal-nav" id="calNext" aria-label="Next month">&rsaquo;</button>
+                                </div>
+
+                                <div class="cal-weekdays" aria-hidden="true">
+                                    <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+                                </div>
+                                <div class="cal-days" id="calDays"></div>
+
+                                <div class="cal-foot">
+                                    <button type="button" class="cal-foot-btn" id="calClear">Clear</button>
+                                    <button type="button" class="cal-foot-btn cal-today-btn" id="calToday">Today</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div>
@@ -988,6 +1043,115 @@
                     submitBtn.disabled = false;
                     submitBtn.textContent = originalText;
                 }
+            });
+        })();
+
+        (function () {
+            const wrap = document.getElementById('datePickerWrap');
+            const input = document.getElementById('birthday');
+            const toggleBtn = document.getElementById('dateToggleBtn');
+            const cal = document.getElementById('aestheticCal');
+            const monthEl = document.getElementById('calMonth');
+            const yearEl = document.getElementById('calYear');
+            const daysEl = document.getElementById('calDays');
+            const prevBtn = document.getElementById('calPrev');
+            const nextBtn = document.getElementById('calNext');
+            const clearBtn = document.getElementById('calClear');
+            const todayBtn = document.getElementById('calToday');
+            if (!wrap || !input || !cal) return;
+
+            const MONTHS = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+
+            const now = new Date();
+            let viewYear = now.getFullYear();
+            let viewMonth = now.getMonth();
+            let selectedISO = '';
+
+            function toISO(y, m, d) {
+                return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            }
+
+            function renderCal() {
+                monthEl.textContent = MONTHS[viewMonth];
+                yearEl.textContent = String(viewYear);
+                daysEl.innerHTML = '';
+
+                const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+                const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+                for (let i = 0; i < firstDay; i++) {
+                    const empty = document.createElement('span');
+                    empty.className = 'cal-empty';
+                    daysEl.appendChild(empty);
+                }
+
+                for (let d = 1; d <= totalDays; d++) {
+                    const iso = toISO(viewYear, viewMonth, d);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cal-day';
+                    btn.textContent = String(d);
+                    if (iso === selectedISO) btn.classList.add('selected');
+                    if (d === now.getDate() && viewMonth === now.getMonth() && viewYear === now.getFullYear()) {
+                        btn.classList.add('today');
+                    }
+                    btn.addEventListener('click', () => {
+                        selectedISO = iso;
+                        input.value = iso;
+                        renderCal();
+                        closeCal();
+                    });
+                    daysEl.appendChild(btn);
+                }
+            }
+
+            function openCal() {
+                renderCal();
+                cal.hidden = false;
+                toggleBtn.setAttribute('aria-expanded', 'true');
+            }
+
+            function closeCal() {
+                cal.hidden = true;
+                toggleBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            input.addEventListener('click', () => (cal.hidden ? openCal() : closeCal()));
+            toggleBtn.addEventListener('click', () => (cal.hidden ? openCal() : closeCal()));
+
+            prevBtn.addEventListener('click', () => {
+                viewMonth--;
+                if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                renderCal();
+            });
+
+            nextBtn.addEventListener('click', () => {
+                viewMonth++;
+                if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                renderCal();
+            });
+
+            clearBtn.addEventListener('click', () => {
+                selectedISO = '';
+                input.value = '';
+                renderCal();
+                closeCal();
+            });
+
+            todayBtn.addEventListener('click', () => {
+                viewYear = now.getFullYear();
+                viewMonth = now.getMonth();
+                selectedISO = toISO(viewYear, viewMonth, now.getDate());
+                input.value = selectedISO;
+                renderCal();
+                closeCal();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!cal.hidden && !wrap.contains(e.target)) closeCal();
             });
         })();
     </script>
